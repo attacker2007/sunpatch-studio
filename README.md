@@ -1,45 +1,37 @@
-# Second Shelf
+# Sunpatch Studio
 
-**A local-first pantry rescue planner.** Track ingredients by their target dates, find meals you can make, and turn missing ingredients into a shopping list.
+**Find the bright spot.** Sunpatch Studio is a local first daylight planner for indoor plants. Map the sun across your windows, compare potential direct exposure and plan plant placements through the seasons.
 
-[Open Second Shelf](https://attacker2007.github.io/second-shelf/)
+[Open Sunpatch Studio](https://attacker2007.github.io/sunpatch-studio/)
 
 ## Features
 
-- Add, edit and remove ingredients with quantities, storage locations and target dates.
-- Filter by date status or search your pantry.
-- Browse eight recipes ranked by available ingredients and urgency.
-- Mark a meal cooked to subtract ingredients from the oldest eligible stock first.
-- Build a shopping list from recipe shortages.
-- Export and restore a JSON backup of your pantry and shopping list.
-- Responsive layout, keyboard accessible controls and original illustrations.
+- Add windows with compass directions, horizon obstructions and upper shade cutoffs.
+- Explore an interactive sun elevation chart with direct light bands and a solar time slider.
+- Set latitude and date, or jump to either solstice to compare seasons.
+- Maintain a plant roster with your own preferred exposure ranges and suggested window matches.
+- Save plans in the browser and export or import JSON backups.
+- Responsive layout, keyboard controls and original botanical illustrations.
 
 ## Run locally
 
-Open index.html in a modern browser, or serve the folder:
+Open index.html in a modern browser, or serve this directory:
 
 ~~~powershell
 py -m http.server 8000
 ~~~
 
-Visit http://localhost:8000. No build step, dependencies, account or server are required.
+Visit http://localhost:8000. No build step or dependencies are required.
 
-## Data and safety
+## Model and limitations
 
-Data is stored in the browser's localStorage. It is specific to the browser and origin; export a backup before clearing browser data or moving devices. The initial pantry contains editable sample ingredients. Target dates are planning reminders, not food safety guarantees. Follow appropriate storage guidance and discard food that may be unsafe.
+The model approximates solar declination and geometric exposure for vertical windows. Times are local apparent solar time, not civil clock time. The calculation uses latitude and date; it does not model clouds, glazing, room depth, or complex shade. Direct sun hours do not measure indirect light or plant health. Check actual conditions and the needs of your plants.
 
-Recipe matching uses the built-in ingredient catalog and its listed units. Custom ingredients can be tracked but do not match catalog recipes. Oil, salt and pepper are assumed available.
+Data lives in browser localStorage and is specific to the browser and origin. Export a backup before clearing browser data or moving devices.
 
-## Publish
+## GitHub Pages
 
-This repository is ready for GitHub Pages. In Settings → Pages, select Deploy from a branch, then main and / (root). The site uses relative paths and works under a repository subdirectory.
-
-## Files
-
-- index.html — application shell
-- styles.css — responsive visual system
-- app.js — pantry, recipe matching, shopping and backup logic
-- shelf-art.svg and favicon.svg — original vector artwork
+In Settings → Pages, choose Deploy from a branch, then main and / (root). All asset paths are relative.
 
 ## License
 

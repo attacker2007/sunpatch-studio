@@ -1,211 +1,168 @@
 "use strict";
-const $ = s => document.querySelector(s);
-const escapeHTML = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const icons = {
- plus:'<path d="M12 5v14M5 12h14"/>', search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
- basket:'<path d="M3 10h18l-2 10H5zM7 10l4-7m6 7-4-7M4 14h16"/>',
- clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
- bowl:'<path d="M3 11h18c-1 6-4 9-9 9s-8-3-9-9Zm4 10h10M8 8c-2-2 2-3 1-5m5 5c-2-2 2-3 1-5"/>',
- arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>', calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',
- edit:'<path d="m4 16-1 5 5-1L20 8l-4-4zM13 7l4 4"/>', close:'<path d="m6 6 12 12M18 6 6 18"/>',
- check:'<path d="m4 12 5 5L20 6"/>', download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',
- leaf:'<path d="M20 3C7 3 3 8 5 15s14 6 15-12ZM4 21l11-12"/>',
- upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4"/>'
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ico={
+ plus:'<path d="M12 5v14M5 12h14"/>',arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
+ edit:'<path d="m4 16-1 5 5-1L20 8l-4-4zM13 7l4 4"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4"/>',
+ leaf:'<path d="M20 3C7 3 3 8 5 15s14 6 15-12ZM4 21l11-12"/>'
 };
-const icon = n => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(icons[n]||"")+'</svg>';
-const catalog = {
- spinach:{name:"Spinach",unit:"handful",color:"#dceacb",art:'<path d="M-4 27C-40 18-56-3-48-24c18-8 41 14 44 51Z" fill="#65984e"/><path d="M-4 26C-26-9-20-43-1-47c19 8 19 38-3 73Z" fill="#86ad59"/><path d="M-2 28c8-33 34-58 49-48 8 20-14 43-49 48Z" fill="#4f8549"/><path d="M-5 34-37-12m32 45 4-64m-4 64 40-43" fill="none"/>'},
- tomato:{name:"Tomatoes",unit:"piece",color:"#f6d9c3",art:'<circle cx="-17" cy="5" r="25" fill="#e36b46"/><circle cx="20" cy="10" r="24" fill="#ed8051"/><path d="m-17-19-12 5 9 4 4 7 5-8 12-4-13-3-5-9Zm37 6-11 4 8 4 4 7 5-8 11-3-13-3-4-8Z" fill="#62874a"/><path d="M-34 3q1-10 9-14m28 20q1-8 9-13" fill="none" stroke="#ffbc8a"/>'},
- chickpeas:{name:"Chickpeas",unit:"can",color:"#f0e4bd",art:'<path d="M-29-33h58v61q0 9-29 9t-29-9Z" fill="#c28e4d"/><ellipse cy="-33" rx="29" ry="8" fill="#e9d6a3"/><path d="M-29-15q29 9 58 0v31q-29 9-58 0Z" fill="#fff1ca"/><g fill="#d9a557"><circle cx="-9" cy="1" r="6"/><circle cx="3" cy="-3" r="6"/><circle cx="11" cy="5" r="6"/></g><path d="M-21 25q21 7 42 0" fill="none"/>'},
- lemon:{name:"Lemons",unit:"piece",color:"#f4e9ab",art:'<g transform="rotate(-18)"><path d="M-43 4q-4-7 5-10c12-27 61-28 76-2q10 1 9 9-3 6-10 7c-15 25-59 25-74 2q-7-1-6-6Z" fill="#efc64c"/><path d="M-29-3q10-12 28-13" stroke="#fff0a2" fill="none"/><path d="M19-18q10-17 28-10-12 15-28 10Z" fill="#729650"/></g>'},
- yogurt:{name:"Yogurt",unit:"cup",color:"#e1e5f1",art:'<path d="m-30-24 7 55q23 9 46 0l7-55Z" fill="#f9f1d9"/><path d="m-27-8 4 26q23 9 46 0l4-26q-27 8-54 0Z" fill="#a0b8cc"/><ellipse cy="-24" rx="31" ry="9" fill="#fbf8e9"/><path d="M-10 3q10-10 20 0-10 13-20 0Z" fill="#fff6d7"/>'},
- rice:{name:"Rice",unit:"cup",color:"#eadfcb",art:'<path d="M-42 2q7 34 42 34T42 2Z" fill="#d48456"/><ellipse cy="2" rx="42" ry="11" fill="#f7e8bd"/><path d="M-34 0q7-26 34-25 28 0 34 25" fill="#fff3d2"/><path d="m-18-7 4 2m8-11 3 3m8 1 5-2m8 8 4 2m-23 4 5 1" fill="none" stroke="#aa8753"/>'},
- egg:{name:"Eggs",unit:"piece",color:"#f4e2cf",art:'<path d="M-31 20c-17-18 1-59 17-59S18 0 2 19c-9 11-25 11-33 1Z" fill="#e7b87d"/><path d="M0 25c-13-15 0-50 15-50s32 32 18 49c-8 10-24 12-33 1Z" fill="#f8ddb0"/>'},
- onion:{name:"Onions",unit:"piece",color:"#eadcf0",art:'<path d="M-7-32q-3 13-19 23C-54 21-21 36 0 33S44 15 28-8Q8-22 7-34Z" fill="#bd83ab"/><path d="M0-30q-28 39 0 62m1-62q25 42-1 62m0-62v61" fill="none"/><path d="m-7-32 4-12 6 11 7-8-3 10" fill="#a6a15e"/>'},
- bread:{name:"Bread",unit:"slice",color:"#f0dfbb",art:'<path d="M-32-7c-18-14 2-31 32-31s50 17 32 31v36q-32 12-64 0Z" fill="#bb793c"/><path d="M-25-6c-16-12 3-25 25-25s41 13 25 25v29q-25 9-50 0Z" fill="#f4d594"/><path d="m-11 2 2 2m20 8 3 1m-18 5 3-1" fill="none"/>'},
- cheese:{name:"Cheese",unit:"handful",color:"#f6e8a8",art:'<path d="M-37 4 7-30l31 15v37L-37 32Z" fill="#edbd44"/><path d="m-37 4 75-19-31-15Z" fill="#f8d778"/><circle cx="2" cy="12" r="6" fill="#cd9636"/><circle cx="25" cy="3" r="4" fill="#cd9636"/>'},
- carrot:{name:"Carrots",unit:"piece",color:"#f7dbb9",art:'<g transform="rotate(35)"><path d="M-15-18q15-10 30 0C13 1 4 33 0 40c-5-8-13-37-15-58Z" fill="#e58240"/><path d="M0-23q-19-8-15-22 13 5 15 22Zm0 0q-4-24 7-28 8 14-7 28Zm0 0q10-20 24-15-3 13-24 15Z" fill="#71964a"/><path d="m-11-9 9 3m12 4-8 2m-7 12 8 2" fill="none"/></g>'}
-};
-catalog.cheese.name="Cheese";
-const recipes = [
- {name:"Chickpea garden bowl",time:15,desc:"A bright, lemony bowl with warm chickpeas and wilted greens.",need:{chickpeas:1,spinach:2,lemon:0.5},steps:["Drain and rinse the chickpeas. Warm them in a skillet with a little oil.","Wilt the spinach in the same pan. Toss with chickpeas and lemon juice.","Season to taste and serve warm."],kind:"bowl"},
- {name:"Tomato toast stack",time:10,desc:"Juicy tomatoes piled onto crisp toast with a lemon finish.",need:{tomato:2,bread:2,lemon:0.25},steps:["Toast the bread until crisp.","Chop the tomatoes and toss with lemon juice, oil and salt.","Spoon onto toast and serve immediately."],kind:"toast"},
- {name:"Green rice skillet",time:20,desc:"A quick skillet for cooked rice and a generous handful of greens.",need:{rice:2,spinach:2,egg:2},steps:["Use safely stored cooked rice. Heat a little oil in a skillet.","Cook the eggs until set, then add rice and spinach.","Stir until the greens wilt and everything is hot throughout."],kind:"skillet"},
- {name:"Creamy lemon bowl",time:10,desc:"Cool yogurt and lemon make a tangy dressing for chickpeas.",need:{yogurt:0.5,lemon:0.5,chickpeas:1},steps:["Mix yogurt with lemon juice and a pinch of salt.","Drain and rinse the chickpeas.","Toss together and serve chilled."],kind:"bowl"},
- {name:"Tomato egg skillet",time:20,desc:"A cozy pan of softened tomatoes and gently cooked eggs.",need:{tomato:3,egg:2,onion:1},steps:["Slice the onion and soften it in a little oil.","Add chopped tomatoes and simmer until saucy.","Add eggs and cook until whites and yolks are set."],kind:"skillet"},
- {name:"Carrot crunch toast",time:15,desc:"Grated carrots and a yogurt spread bring leftover bread to life.",need:{carrot:1,bread:2,yogurt:0.25},steps:["Grate the carrot and mix with yogurt and seasoning.","Toast the bread.","Spread the carrot mixture over the toast."],kind:"toast"},
- {name:"Cheesy greens toast",time:15,desc:"A warm melt with spinach and cheese on crisp bread.",need:{spinach:1,cheese:1,bread:2},steps:["Wilt spinach in a pan and toast the bread.","Top the toast with spinach and cheese.","Heat until the cheese melts and serve."],kind:"toast"},
- {name:"Golden chickpea rice",time:20,desc:"A pantry friendly rice bowl with chickpeas and onion.",need:{rice:2,chickpeas:1,onion:1},steps:["Soften chopped onion in a little oil.","Add drained chickpeas and heat through.","Stir in safely stored cooked rice and heat until hot throughout."],kind:"bowl"}
-];
-// Canonical quantities use the units listed in the ingredient catalog.
-const day = 86400000;
-function dateOffset(n){const d=new Date();d.setDate(d.getDate()+n);return localDate(d)}
-function localDate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function daysLeft(date){return Math.round((Date.parse(date+"T12:00:00Z")-Date.parse(localDate(new Date())+"T12:00:00Z"))/day)}
-function uid(){return globalThis.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2)}
-function samples(){return [["spinach",1,1,"Fridge"],["tomato",4,2,"Counter"],["chickpeas",2,24,"Pantry"],["lemon",2,7,"Fridge"],["yogurt",1,5,"Fridge"],["rice",4,45,"Pantry"]].map(([key,qty,offset,place])=>({id:uid(),key,name:catalog[key].name,unit:catalog[key].unit,qty,date:dateOffset(offset),place}))}
-const storageKey="second-shelf-v1";
-let items, persistent=true, filter="all", query="", route="pantry", mealFilter="all";
-try{const saved=localStorage.getItem(storageKey);items=saved?validateItems(JSON.parse(saved)):samples()}catch(e){items=samples();persistent=false}
-function save(){try{localStorage.setItem(storageKey,JSON.stringify(items));persistent=true}catch(e){persistent=false}updateBadge()}
-function updateBadge(){const badge=$(".local-badge");if(badge)badge.innerHTML="<span></span> "+(persistent?"Saved on this device":"Session only")}
-function validateItems(data){
- if(!Array.isArray(data)||data.length>1000)throw Error("Invalid pantry");
- return data.map(x=>{
-  if(!x||typeof x.name!=="string"||!x.name.trim()||x.name.length>60||typeof x.unit!=="string"||x.unit.length>25||!x.unit.trim()||!Number.isFinite(x.qty)||x.qty<=0||x.qty>10000||typeof x.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||!Number.isFinite(Date.parse(x.date))||localDate(new Date(x.date+"T12:00:00"))!==x.date||!["Fridge","Freezer","Pantry","Counter"].includes(x.place))throw Error("Invalid item");
-  const key=Object.hasOwn(catalog,x.key)&&x.unit===catalog[x.key].unit?x.key:"custom";
-  return {id:uid(),key,name:x.name.trim(),unit:x.unit.trim(),qty:x.qty,date:x.date,place:x.place};
- });
+const icon=k=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+ico[k]+'</svg>';
+const dirs=["N","NE","E","SE","S","SW","W","NW"];
+const names=["North","Northeast","East","Southeast","South","Southwest","West","Northwest"];
+const rad=Math.PI/180, key="sunpatch-studio-v1";
+function uid(){return globalThis.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function today(){return iso(new Date())}
+function sample(){return {latitude:40,date:today(),windows:[
+ {id:uid(),name:"Morning nook",dir:"E",horizon:8,overhang:85},
+ {id:uid(),name:"Living room",dir:"S",horizon:15,overhang:80},
+ {id:uid(),name:"Quiet corner",dir:"N",horizon:5,overhang:85}
+],plants:[]}}
+function initial(){const s=sample();s.plants=[
+ {id:uid(),name:"Pothos",min:1,max:3,window:s.windows[0].id,kind:0},
+ {id:uid(),name:"Jade plant",min:4,max:6,window:s.windows[1].id,kind:1},
+ {id:uid(),name:"Boston fern",min:0,max:1,window:s.windows[2].id,kind:2}];return s}
+function validDate(s){return typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+"T12:00:00"))&&iso(new Date(s+"T12:00:00"))===s}
+function validate(s){
+ if(!s||!Number.isFinite(s.latitude)||s.latitude< -89||s.latitude>89||!validDate(s.date)||!Array.isArray(s.windows)||s.windows.length>100||!Array.isArray(s.plants)||s.plants.length>500)throw Error("Invalid studio");
+ const seen=new Set();
+ const windows=s.windows.map(w=>{if(!w||typeof w.id!=="string"||seen.has(w.id)||typeof w.name!=="string"||!w.name.trim()||w.name.length>60||!dirs.includes(w.dir)||!Number.isFinite(w.horizon)||!Number.isFinite(w.overhang)||w.horizon<0||w.overhang>90||w.horizon>=w.overhang)throw Error("Invalid window");seen.add(w.id);return {id:w.id,name:w.name.trim(),dir:w.dir,horizon:w.horizon,overhang:w.overhang}});
+ const plants=s.plants.map(p=>{if(!p||typeof p.name!=="string"||!p.name.trim()||p.name.length>60||!Number.isFinite(p.min)||!Number.isFinite(p.max)||p.min<0||p.max>24||p.min>p.max)throw Error("Invalid plant");return {id:typeof p.id==="string"?p.id:uid(),name:p.name.trim(),min:p.min,max:p.max,window:seen.has(p.window)?p.window:"",kind:[0,1,2].includes(p.kind)?p.kind:0}});
+ return {latitude:s.latitude,date:s.date,windows,plants};
 }
-function statusFor(item){const n=daysLeft(item.date);return n<0?"past":n===0?"today":n<=3?"soon":"fresh"}
-function statusLabel(item){const n=daysLeft(item.date);return n<0?"Past date":n===0?"Today":n===1?"Tomorrow":n<=3?"Use soon":"Fresh"}
-function dateText(date){return new Date(date+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})}
-function plural(unit,qty){return qty===1?unit:unit==="piece"?"pieces":unit==="handful"?"handfuls":unit+"s"}
-function foodArt(key){
- const c=catalog[key]||{color:"#e0e7d8",art:'<path d="M-28-20h56l-5 51h-46Z" fill="#b3c394"/><ellipse cy="-20" rx="28" ry="8" fill="#eaf0cc"/><path d="M-14 1h28" fill="none"/>'};
- return '<svg viewBox="0 0 240 125" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="240" height="125" fill="'+c.color+'"/><g fill="#476447" opacity=".22"><circle cx="18" cy="83" r="2"/><circle cx="28" cy="95" r="2"/><circle cx="40" cy="84" r="2"/><circle cx="199" cy="32" r="2"/><circle cx="213" cy="22" r="2"/><circle cx="220" cy="38" r="2"/></g><ellipse cx="120" cy="105" rx="47" ry="7" fill="#496346" opacity=".18"/><g transform="translate(120 64) scale(.92)" stroke="#35503a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+c.art+'</g></svg>';
-}
-function mealArt(kind){
- const bg=kind==="toast"?"#f5dabc":kind==="skillet"?"#e5dfed":"#dce9c8";
- let food=kind==="toast"?'<g transform="rotate(-10 120 70)"><path d="M75 56q-10-23 44-26 52 2 44 26v38q-44 13-88 0Z" fill="#ba743a"/><path d="M82 55q-6-17 37-19 40 2 36 19v32q-36 10-73 0Z" fill="#f0cf85"/><g fill="#db6941"><circle cx="103" cy="56" r="12"/><circle cx="131" cy="59" r="12"/><circle cx="115" cy="77" r="11"/></g></g>':'<ellipse cx="120" cy="68" rx="54" ry="32" fill="#f9e8bc"/><g fill="#d9a64d"><circle cx="92" cy="66" r="7"/><circle cx="110" cy="54" r="7"/><circle cx="131" cy="73" r="7"/><circle cx="150" cy="61" r="7"/><circle cx="110" cy="78" r="7"/></g><g fill="#68934d"><path d="M87 77q4-22 19-18-1 16-19 18Z"/><path d="M120 64q4-22 20-16-3 14-20 16Z"/><path d="M135 86q3-16 21-18-4 16-21 18Z"/></g><path d="M70 72q6 35 50 35t50-35q-50 36-100 0Z" fill="'+(kind==="skillet"?"#748b82":"#d78c5a")+'"/>';
- return '<svg viewBox="0 0 240 125" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="240" height="125" fill="'+bg+'"/><ellipse cx="120" cy="109" rx="62" ry="7" fill="#344b35" opacity=".15"/><g stroke="#39513a" stroke-width="2.3" stroke-linejoin="round">'+food+'</g></svg>';
-}
-function matchRecipe(r){
- let missing=[],urgent=0;
- for(const [key,qty] of Object.entries(r.need)){
-  const stock=items.filter(i=>i.key===key&&daysLeft(i.date)>=0).sort((a,b)=>a.date.localeCompare(b.date));
-  const total=stock.reduce((s,i)=>s+i.qty,0);
-  if(total+1e-8<qty)missing.push(key);
-  if(stock.length&&daysLeft(stock[0].date)<=3)urgent++;
- }
- return {missing,urgent,ready:missing.length===0};
-}
-function rankedMeals(){return recipes.map((r,index)=>({r,index,...matchRecipe(r)})).sort((a,b)=>Number(b.ready)-Number(a.ready)||a.missing.length-b.missing.length||b.urgent-a.urgent||a.r.time-b.r.time)}
+let state,canSave=true;
+try{const raw=localStorage.getItem(key);state=raw?validate(JSON.parse(raw)):initial()}catch(e){state=initial();canSave=false}
+let selected=state.windows[0]?.id||"",minute=600,route="studio";
+function save(){try{localStorage.setItem(key,JSON.stringify(state));canSave=true}catch(e){canSave=false}const b=$(".local-badge");if(b)b.innerHTML="<span></span> "+(canSave?"Saved on this device":"Session only")}
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),3000)}
-function go(r){location.hash=r}
-function hero(){return '<section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="spark">✳</span> FOOD RESCUE DASHBOARD</div><h1>Give your pantry<br>a second chance.</h1><p>Keep track of what you have, use it at its best, and turn forgotten ingredients into delicious meals.</p><div class="actions"><button class="btn primary" data-action="meals">Plan a rescue meal '+icon("arrow")+'</button><a class="text-link" href="#guide">How it works</a></div></div><div class="hero-art"><img src="./shelf-art.svg" alt="Illustrated basket of vegetables and pantry jars"></div></section>'}
-function metrics(){
- const soon=items.filter(i=>daysLeft(i.date)>=0&&daysLeft(i.date)<=3).length;
- const ready=recipes.filter(r=>matchRecipe(r).ready).length;
- return '<div class="metrics"><div class="metric"><span class="metric-icon">'+icon("basket")+'</span><div><strong>'+items.length+'</strong><small>Items on shelf</small></div></div><div class="metric"><span class="metric-icon warm">'+icon("clock")+'</span><div><strong>'+soon+'</strong><small>Use in 3 days</small></div></div><div class="metric"><span class="metric-icon gold">'+icon("bowl")+'</span><div><strong>'+ready+'</strong><small>Meals ready to make</small></div></div></div>';
+// Geometric solar position at local apparent solar time, using an approximate declination.
+function solar(lat,date,minutes){
+ const [y,m,d]=date.split("-").map(Number);
+ const start=Date.UTC(y,0,1),n=Math.floor((Date.UTC(y,m-1,d)-start)/86400000)+1;
+ const dec=23.44*rad*Math.sin(2*Math.PI*(n-81)/365.2422);
+ const phi=lat*rad,h=(minutes/4-180)*rad;
+ const east=-Math.cos(dec)*Math.sin(h);
+ const north=Math.cos(phi)*Math.sin(dec)-Math.sin(phi)*Math.cos(dec)*Math.cos(h);
+ const up=Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(h);
+ return {alt:Math.asin(Math.max(-1,Math.min(1,up)))/rad,az:(Math.atan2(east,north)/rad+360)%360};
 }
-function foodCard(i){const st=statusFor(i);return '<article class="food-card"><div class="food-art">'+foodArt(i.key)+'<span class="status '+st+'">'+statusLabel(i)+'</span></div><div class="food-body"><div class="card-top"><h3>'+escapeHTML(i.name)+'</h3><button class="icon-btn" data-edit="'+i.id+'" aria-label="Edit '+escapeHTML(i.name)+'">'+icon("edit")+'</button></div><p class="subline">'+i.qty+' '+escapeHTML(plural(i.unit,i.qty))+' · '+escapeHTML(i.place)+'</p><div class="date-line">'+icon("calendar")+' Target: '+dateText(i.date)+'</div></div></article>'}
-function visibleItems(){return items.filter(i=>(filter==="all"||filter==="soon"&&["soon","today"].includes(statusFor(i))||filter==="fresh"&&statusFor(i)==="fresh"||filter==="past"&&statusFor(i)==="past")&&i.name.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name))}
-function renderCards(){const list=visibleItems();$("#food-list").innerHTML=list.length?list.map(foodCard).join(""):'<div class="empty" style="grid-column:1/-1"><h3>Nothing on this shelf</h3><p>Try another filter or add an ingredient.</p><button class="btn secondary" data-action="add">'+icon("plus")+' Add item</button></div>'}
-function pantry(){
- $("#main").innerHTML=hero()+metrics()+'<section class="section"><div class="section-heading"><div><h2>On the shelf</h2><p>Your ingredients, ordered by their target date.</p></div><button class="btn primary" data-action="add">'+icon("plus")+' Add item</button></div><div class="toolbar"><div class="chips" aria-label="Filter pantry">'+[["all","All items"],["soon","Use soon"],["fresh","Fresh"],["past","Past date"]].map(([v,l])=>'<button class="chip '+(filter===v?"selected":"")+'" aria-pressed="'+(filter===v)+'" data-filter="'+v+'">'+l+'</button>').join("")+'</div><label class="search">'+icon("search")+'<input id="search" type="search" placeholder="Find an item" aria-label="Find an item" value="'+escapeHTML(query)+'"></label></div><div class="cards" id="food-list"></div></section><section class="section"><div class="section-heading"><div><div class="eyebrow">FROM YOUR SHELF</div><h2>Rescue meals</h2></div><a class="btn secondary" href="#meals">See all meals '+icon("arrow")+'</a></div><div class="meal-grid">'+rankedMeals().slice(0,3).map(mealCard).join("")+'</div></section>';
- renderCards();$("#search").addEventListener("input",e=>{query=e.target.value;renderCards()});
+function direct(w,s){return s.alt>w.horizon&&s.alt<w.overhang&&Math.cos((s.az-dirs.indexOf(w.dir)*45)*rad)>0}
+function series(w){const pts=[];for(let m=0;m<=1440;m+=5){const s=solar(state.latitude,state.date,m);pts.push({m,...s,lit:direct(w,s)})}return pts}
+function hours(w){const p=series(w);return Math.round(p.slice(0,-1).reduce((sum,x,i)=>sum+(Number(x.lit)+Number(p[i+1].lit))*2.5,0)/6)/10}
+function time(m){const h=Math.floor(m/60),min=Math.round(m%60);return String(h).padStart(2,"0")+":"+String(min).padStart(2,"0")}
+function chart(w){
+ const pts=series(w),X=m=>52+m/1440*672,Y=a=>180-Math.max(0,a)/90*150;
+ const line=pts.map((p,i)=>(i?"L":"M")+X(p.m).toFixed(2)+" "+Y(p.alt).toFixed(2)).join(" ");
+ let bands="",begin=null;
+ pts.forEach((p,i)=>{if(p.lit&&begin===null)begin=p.m;if(!p.lit&&begin!==null){bands+='<rect x="'+X(begin)+'" y="25" width="'+(X(p.m)-X(begin))+'" height="155" fill="#edc25f" opacity=".36"/>';begin=null}if(i===pts.length-1&&begin!==null)bands+='<rect x="'+X(begin)+'" y="25" width="'+(X(1440)-X(begin))+'" height="155" fill="#edc25f" opacity=".36"/>'});
+ const s=solar(state.latitude,state.date,minute),cx=X(minute),cy=Y(s.alt);
+ const grid=[0,30,60,90].map(a=>'<path d="M52 '+Y(a)+'H724" stroke="#cbd6c4" stroke-dasharray="'+(a?"4 5":"none")+'"/><text x="43" y="'+(Y(a)+4)+'" text-anchor="end">'+a+'°</text>').join("");
+ const labels=[0,360,720,1080,1440].map(m=>'<text x="'+X(m)+'" y="204" text-anchor="'+(m===0?"start":m===1440?"end":"middle")+'">'+time(m)+'</text>').join("");
+ return '<svg viewBox="0 0 750 222" role="img" aria-label="Sun elevation across the day; yellow bands indicate possible direct light through the selected window"><g font-family="system-ui,sans-serif" font-size="12" fill="#536a57">'+bands+grid+'<path d="'+line+' L724 180 L52 180 Z" fill="#8eaf97" opacity=".32"/><path d="'+line+'" fill="none" stroke="#436c55" stroke-width="3" stroke-linejoin="round"/><path d="M'+cx+' 25V180" stroke="#a15e24" stroke-width="1.8" stroke-dasharray="4 4"/><circle cx="'+cx+'" cy="'+cy+'" r="7" fill="#edb643" stroke="#775022" stroke-width="2"/>'+labels+'</g></svg>';
 }
-function mealCard(m){return '<article class="meal-card"><div class="meal-art">'+mealArt(m.r.kind)+'</div><div class="meal-body"><div class="meal-meta">'+icon("clock")+' '+m.r.time+' min <span class="tag '+(m.ready?"":"missing")+'">'+(m.ready?"Ready to make":m.missing.length+" ingredient"+(m.missing.length===1?"":"s")+" short")+'</span></div><h3>'+m.r.name+'</h3><p>'+m.r.desc+'</p><button class="btn secondary" data-recipe="'+m.index+'">View recipe '+icon("arrow")+'</button></div></article>'}
-function meals(){
- const list=rankedMeals().filter(m=>mealFilter!=="ready"||m.ready);
- $("#main").innerHTML='<div class="page-heading"><div class="eyebrow"><span class="spark">✳</span> MEAL FINDER</div><h1>Rescue meals</h1><p>Recipes ranked by your available ingredients and what needs using soon.</p></div><section class="section"><div class="toolbar"><div class="chips">'+[["all","All recipes"],["ready","Ready to make"]].map(([v,l])=>'<button class="chip '+(mealFilter===v?"selected":"")+'" aria-pressed="'+(mealFilter===v)+'" data-meal-filter="'+v+'">'+l+'</button>').join("")+'</div><a href="#pantry" class="text-link">Back to pantry</a></div><div class="meal-grid">'+(list.length?list.map(mealCard).join(""):'<div class="empty"><h3>No ready meals yet</h3><p>Add more ingredients or browse all recipes.</p></div>')+'</div></section>';
+function readout(w){const s=solar(state.latitude,state.date,minute);return '<strong>'+time(minute)+' · '+(direct(w,s)?"Direct sun possible":s.alt<=0?"Sun below horizon":"No direct sun")+'</strong><br>Sun elevation '+Math.round(s.alt)+'° · Bearing '+Math.round(s.az)%360+'°'}
+function windowCard(w){
+ const h=hours(w);return '<button class="window-card '+(selected===w.id?"active":"")+'" data-select="'+esc(w.id)+'" aria-pressed="'+(selected===w.id)+'"><div class="window-head"><span class="compass">'+w.dir+'</span><div><h3>'+esc(w.name)+'</h3><p>'+names[dirs.indexOf(w.dir)]+' facing</p></div></div><div class="mini-bar"><i style="width:'+Math.min(100,h/12*100)+'%"></i></div><p><strong>'+h.toFixed(1)+' h</strong> potential direct sun</p></button>';
+}
+function hero(){return '<section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="spark">✳</span> THE DAYLIGHT WORKBENCH</div><h1>Find the<br>bright spot.</h1><p>Map the sun across your windows and find a happier home for every plant.</p><div class="actions"><button class="btn primary" data-action="add-window">'+icon("plus")+' Add a window</button><a class="text-link" href="#guide">How it works</a></div></div><div class="hero-art"><img src="./window-art.svg" alt="Illustrated arched window with sunlight and potted plants"></div></section>'}
+function controls(){return '<div class="controls"><div class="control-group"><label for="date">Planning date</label><input id="date" type="date" value="'+state.date+'"></div><div class="control-group"><button class="chip" data-season="today">Today</button><button class="chip" data-season="summer">June solstice</button><button class="chip" data-season="winter">December solstice</button></div><div class="control-group"><label for="latitude">Latitude °</label><input id="latitude" type="number" min="-89" max="89" step=".1" value="'+state.latitude+'"><span class="hint">N + / S −</span></div></div>'}
+function studio(){
+ const w=state.windows.find(x=>x.id===selected)||state.windows[0];if(w)selected=w.id;
+ $("#main").innerHTML=hero()+controls()+'<section class="section"><div class="section-heading"><div><div class="eyebrow">WINDOW ANALYSIS</div><h2>Daylight map</h2><p>Explore the sun path and compare your windows.</p></div></div><div class="studio-grid"><div class="panel">'+(w?'<div class="panel-title"><h3>'+esc(w.name)+'</h3><button class="btn secondary small-btn" data-edit-window="'+esc(w.id)+'">'+icon("edit")+' Edit</button></div><div id="chart" class="chart-wrap">'+chart(w)+'</div><div class="legend"><span><i class="swatch sun-swatch"></i> Direct light window</span><span><i class="swatch sky-swatch"></i> Sun elevation</span></div><label class="time-control"><span>Solar time</span><input id="time" aria-label="Solar time" type="range" min="0" max="1440" step="5" value="'+minute+'"><strong id="time-label">'+time(minute)+'</strong></label><div id="readout" class="readout">'+readout(w)+'</div>':'<div class="empty"><h3>No windows yet</h3><p>Add a window to map its light.</p><button class="btn primary" data-action="add-window">Add window</button></div>')+'</div><aside class="panel"><div class="panel-title"><h3>Your windows</h3><button class="btn secondary small-btn" data-action="add-window" aria-label="Add window">'+icon("plus")+'</button></div><div class="window-list">'+(state.windows.length?state.windows.map(windowCard).join(""):'<p class="hint">Your windows will appear here.</p>')+'</div></aside></div><p class="hint">Estimates use solar time and simplified window angles. Clouds, glass, trees and room depth can change actual light.</p></section>';
+ $("#date").addEventListener("change",e=>{if(validDate(e.target.value)){state.date=e.target.value;save();studio()}});
+ $("#latitude").addEventListener("change",e=>{const n=Number(e.target.value);if(e.target.value!==""&&n>=-89&&n<=89){state.latitude=n;save();studio()}else{e.target.value=state.latitude;toast("Enter a latitude from −89 to 89.")}});
+ if(w)$("#time").addEventListener("input",e=>{minute=Number(e.target.value);$("#chart").innerHTML=chart(w);$("#time-label").textContent=time(minute);$("#readout").innerHTML=readout(w)});
 }
 
-function render(){
- const hash=location.hash.slice(1);
- route=["pantry","meals","shopping","guide"].includes(hash)?hash:"pantry";
- document.querySelectorAll("[data-route]").forEach(a=>{a.classList.toggle("active",a.dataset.route===route);if(a.dataset.route===route)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
- ({pantry,meals,shopping,guide}[route])();
-}
-const dialog=$("#dialog");
-function openDialog(title,body){
- dialog.innerHTML='<div class="dialog-head"><h2 id="dialog-title">'+escapeHTML(title)+'</h2><button class="icon-btn" data-action="close" aria-label="Close dialog">'+icon("close")+'</button></div>'+body;
- if(!dialog.open)dialog.showModal();
-}
-function itemDialog(id){
- const i=items.find(x=>x.id===id);
- const key=i&&catalog[i.key]?i.key:"custom";
- const options=['<option value="custom">Custom ingredient</option>'].concat(Object.entries(catalog).map(([k,c])=>'<option value="'+k+'" '+(key===k?"selected":"")+'>'+c.name+'</option>')).join("");
- openDialog(i?"Edit ingredient":"Add an ingredient",'<form id="item-form" data-id="'+(i?i.id:"")+'"><div class="field"><label for="catalog-key">Ingredient type</label><select id="catalog-key" name="key">'+options+'</select></div><div class="field"><label for="item-name">Name</label><input id="item-name" name="name" maxlength="60" required value="'+escapeHTML(i?i.name:"")+'" placeholder="e.g. Avocado"></div><div class="field-row"><div class="field"><label for="qty">Quantity</label><input id="qty" name="qty" type="number" min="0.01" max="10000" step="any" required value="'+(i?i.qty:1)+'"></div><div class="field"><label for="unit">Unit</label><input id="unit" name="unit" maxlength="25" required value="'+escapeHTML(i?i.unit:"piece")+'"></div></div><div class="field-row"><div class="field"><label for="target-date">Target date</label><input id="target-date" name="date" type="date" required value="'+(i?i.date:dateOffset(3))+'"></div><div class="field"><label for="place">Storage</label><select id="place" name="place">'+["Fridge","Freezer","Pantry","Counter"].map(p=>'<option '+(i&&i.place===p?"selected":"")+'>'+p+'</option>').join("")+'</select></div></div><p class="hint">Choose your own quality target. Check storage guidance and the food itself before using it.</p><div class="dialog-actions">'+(i?'<button class="btn secondary danger" type="button" data-remove="'+i.id+'">Remove</button>':"")+'<button class="btn secondary" type="button" data-action="close">Cancel</button><button class="btn primary" type="submit">Save item</button></div></form>');
- const select=$("#catalog-key"),name=$("#item-name"),unit=$("#unit");
- if(key!=="custom")unit.readOnly=true;
- select.addEventListener("change",()=>{const c=catalog[select.value];if(c){name.value=c.name;unit.value=c.unit;unit.readOnly=true}else{name.value="";unit.value="piece";unit.readOnly=false}});
-}
-function recipeDialog(index){
- const r=recipes[index];if(!r)return;
- const m=matchRecipe(r);
- const lines=Object.entries(r.need).map(([k,n])=>'<li><span>'+n+' '+plural(catalog[k].unit,n)+' · '+catalog[k].name+'</span><span class="tag '+(m.missing.includes(k)?"missing":"")+'">'+(m.missing.includes(k)?"Need more":"In pantry")+'</span></li>').join("");
- openDialog(r.name,'<div class="meal-meta">'+icon("clock")+' '+r.time+' min · 2 servings</div><p class="hint">'+r.desc+'</p><ul class="ingredient-list">'+lines+'</ul><p class="hint">Also use oil, salt and pepper to taste. Quantities are for two servings.</p><ol class="steps">'+r.steps.map(s=>'<li>'+s+'</li>').join("")+'</ol><div class="dialog-actions">'+(m.ready?'<button class="btn primary" data-cook="'+index+'">'+icon("check")+' Mark cooked</button>':'<button class="btn primary" data-shop-recipe="'+index+'">'+icon("plus")+' Add missing to list</button>')+'</div>');
-}
-function cook(index){
- const r=recipes[index];if(!r||!matchRecipe(r).ready){toast("Ingredients are no longer available.");return}
- for(const [k,n] of Object.entries(r.need)){
-  let remain=n;
-  const stock=items.filter(i=>i.key===k&&daysLeft(i.date)>=0).sort((a,b)=>a.date.localeCompare(b.date));
-  for(const i of stock){const used=Math.min(i.qty,remain);i.qty=Math.round((i.qty-used)*10000)/10000;remain=Math.round((remain-used)*10000)/10000;if(remain<=0)break}
+function plantArt(kind){
+ const bg=["#dce8cc","#f0e1b5","#dce7d7"][kind];
+ let leaves="";
+ if(kind===0){
+  leaves='<path d="M118 99q-4-44-31-57 1 31 31 57Z" fill="#659454"/><path d="M119 97q-22-54-8-71 26 21 12 70Z" fill="#88a75b"/><path d="M122 98q5-49 34-58-2 33-31 59Z" fill="#578653"/><path d="M121 98q-1-35 20-48 8 25-17 48Z" fill="#9cb967"/><path d="m120 99-29-51m29 50-8-66m12 66 27-50" fill="none" stroke-width="1.7"/>';
+ }else if(kind===1){
+  leaves='<path d="M120 99V42m0 40-22-24m23 30 23-25" fill="none" stroke-width="4"/><g fill="#80a55e"><ellipse cx="109" cy="40" rx="9" ry="16" transform="rotate(-32 109 40)"/><ellipse cx="126" cy="35" rx="9" ry="16" transform="rotate(22 126 35)"/><ellipse cx="95" cy="55" rx="10" ry="15" transform="rotate(-45 95 55)"/><ellipse cx="105" cy="70" rx="10" ry="14" transform="rotate(-35 105 70)"/><ellipse cx="145" cy="57" rx="10" ry="16" transform="rotate(42 145 57)"/><ellipse cx="135" cy="78" rx="10" ry="14" transform="rotate(39 135 78)"/></g>';
+ }else{
+  leaves='<g fill="#6a9655">'+[-60,-40,-20,0,20,40,60].map(a=>'<g transform="rotate('+a+' 120 100)"><path d="M120 100q-10-30 0-65 12 30 0 65Z"/><path d="m120 48-7 8m7 0 8 8m-8 1-9 8m9 0 8 8m-8 0-7 8" fill="none" stroke-width="1.6"/></g>').join("")+'</g>';
  }
- items=items.filter(i=>i.qty>0);save();dialog.close();render();toast("Meal logged. Pantry quantities updated.");
+ return '<svg viewBox="0 0 240 145" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="240" height="145" fill="'+bg+'"/><g fill="#557652" opacity=".25"><circle cx="23" cy="30" r="2"/><circle cx="36" cy="20" r="2"/><circle cx="44" cy="36" r="2"/><circle cx="198" cy="90" r="2"/><circle cx="211" cy="101" r="2"/><circle cx="219" cy="87" r="2"/></g><ellipse cx="120" cy="132" rx="42" ry="6" fill="#42563c" opacity=".18"/><g stroke="#36533d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+leaves+'<path d="m95 100 7 28q18 8 36 0l7-28Z" fill="#cd8056"/><path d="M92 96q28-5 56 0v9q-28 6-56 0Z" fill="#e2a174"/><path d="m107 111 4 14m9-14v16m12-16-4 14" fill="none" stroke="#a76140" stroke-width="1.5"/></g></svg>';
 }
-let shoppingItems={};
-try{const raw=JSON.parse(localStorage.getItem("second-shelf-shopping-v1")||"{}");for(const [k,v] of Object.entries(raw)){if(Object.hasOwn(catalog,k)&&Number.isFinite(v.qty)&&v.qty>0&&v.qty<=10000)shoppingItems[k]={qty:v.qty,done:!!v.done}}}catch(e){}
-function saveShopping(){try{localStorage.setItem("second-shelf-shopping-v1",JSON.stringify(shoppingItems))}catch(e){toast("Shopping list could not be saved on this device.")}}
-function addMissing(index){
- const r=recipes[index];if(!r)return;
- for(const [k,n] of Object.entries(r.need)){
-  const total=items.filter(i=>i.key===k&&daysLeft(i.date)>=0).reduce((a,i)=>a+i.qty,0);
-  const deficit=Math.round((n-total)*10000)/10000;
-  if(deficit>0)shoppingItems[k]={qty:Math.max(deficit,shoppingItems[k]&&!shoppingItems[k].done?shoppingItems[k].qty:0),done:false};
- }
- saveShopping();dialog.close();toast("Missing ingredients added to shopping list.");
+function bestWindow(p){
+ return state.windows.map(w=>{const h=hours(w);return {w,h,gap:h<p.min?p.min-h:h>p.max?h-p.max:0}}).sort((a,b)=>a.gap-b.gap||Math.abs(a.h-(p.min+p.max)/2)-Math.abs(b.h-(p.min+p.max)/2))[0];
 }
-function shopping(){
- const entries=Object.entries(shoppingItems);
- $("#main").innerHTML='<div class="page-heading"><div class="eyebrow"><span class="spark">✳</span> MARKET RUN</div><h1>Shopping list</h1><p>Missing ingredients from your selected rescue meals.</p></div><section class="panel"><h2>Your list</h2>'+(entries.length?'<ul class="ingredient-list">'+entries.map(([k,v])=>'<li><label class="check-row"><input type="checkbox" data-shop-check="'+k+'" '+(v.done?"checked":"")+'><span style="'+(v.done?"text-decoration:line-through":"")+'">'+catalog[k].name+' · '+v.qty+' '+plural(catalog[k].unit,v.qty)+'</span></label><button class="icon-btn" data-shop-remove="'+k+'" aria-label="Remove '+catalog[k].name+'">'+icon("close")+'</button></li>').join("")+'</ul>':'<p>Your list is empty. Open a recipe and add its missing ingredients.</p>')+'<div class="actions"><a href="#meals" class="btn primary">Browse rescue meals '+icon("arrow")+'</a>'+(entries.some(([,v])=>v.done)?'<button class="btn secondary" data-action="clear-checked">Clear checked</button>':"")+'</div></section>';
+function plantCard(p){
+ const w=state.windows.find(x=>x.id===p.window),h=w?hours(w):null,b=bestWindow(p);
+ const fit=w&&h>=p.min&&h<=p.max;
+ return '<article class="plant-card"><div class="plant-art">'+plantArt(p.kind)+'</div><div class="plant-body"><div class="panel-title"><h3>'+esc(p.name)+'</h3><button class="icon-btn" data-edit-plant="'+esc(p.id)+'" aria-label="Edit '+esc(p.name)+'">'+icon("edit")+'</button></div><p>Target: '+p.min+'–'+p.max+' h direct sun</p><p>Current: '+(w?esc(w.name)+' · '+h.toFixed(1)+' h':"Unassigned")+'</p><span class="tag '+(fit?"":"warn")+'">'+(fit?"Within target":"Outside target")+'</span>'+(b&&!fit?'<p>Closest match: <strong>'+esc(b.w.name)+'</strong> ('+b.h.toFixed(1)+' h)</p><button class="btn secondary small-btn" data-assign="'+esc(p.id)+'" data-window="'+esc(b.w.id)+'">Assign to match</button>':"")+'</div></article>';
+}
+function plants(){
+ $("#main").innerHTML='<div class="page-heading"><div class="eyebrow"><span class="spark">✳</span> YOUR COLLECTION</div><h1>Plant roster</h1><p>Set your preferred direct light range and compare placements for '+esc(state.date)+'.</p></div><section class="section"><div class="section-heading"><div><h2>Plants &amp; placements</h2></div><button class="btn primary" data-action="add-plant">'+icon("plus")+' Add plant</button></div>'+(state.plants.length?'<div class="plants-grid">'+state.plants.map(plantCard).join("")+'</div>':'<div class="empty"><h3>No plants yet</h3><p>Add a plant to start planning placements.</p></div>')+'</section><p class="hint">Targets are your own planning preferences. Many houseplants prefer indirect light; check the needs of your particular plant.</p>';
+}
+function field(label,id,control){return '<div class="field"><label for="'+id+'">'+label+'</label>'+control+'</div>'}
+function windowDialog(id){
+ const w=state.windows.find(x=>x.id===id);
+ openDialog(w?"Edit window":"Add a window",'<form id="window-form" data-id="'+esc(w?w.id:"")+'">'+field("Window name","w-name",'<input id="w-name" name="name" required maxlength="60" value="'+esc(w?w.name:"")+'" placeholder="e.g. Kitchen window">')+field("Facing direction","w-dir",'<select id="w-dir" name="dir">'+dirs.map((d,i)=>'<option value="'+d+'" '+(w&&w.dir===d?"selected":"")+'>'+names[i]+' ('+d+')</option>').join("")+'</select>')+'<div class="field-row">'+field("Horizon angle °","horizon",'<input id="horizon" name="horizon" type="number" min="0" max="89" step="1" required value="'+(w?w.horizon:10)+'">')+field("Upper cutoff °","overhang",'<input id="overhang" name="overhang" type="number" min="1" max="90" step="1" required value="'+(w?w.overhang:90)+'">')+'</div><p class="hint">Horizon angle is the height of outdoor obstructions above the horizon. Upper cutoff models an awning or overhang; use 90° if unobstructed above.</p><div class="dialog-actions">'+(w?'<button type="button" class="btn secondary danger" data-remove-window="'+esc(w.id)+'">Remove</button>':"")+'<button type="button" class="btn secondary" data-action="close">Cancel</button><button class="btn primary">Save window</button></div></form>');
+}
+function plantDialog(id){
+ const p=state.plants.find(x=>x.id===id);
+ openDialog(p?"Edit plant":"Add a plant",'<form id="plant-form" data-id="'+esc(p?p.id:"")+'">'+field("Plant name","p-name",'<input id="p-name" name="name" required maxlength="60" value="'+esc(p?p.name:"")+'" placeholder="e.g. Rubber plant">')+field("Illustration","p-kind",'<select id="p-kind" name="kind">'+["Broad leaves","Succulent","Fern"].map((n,i)=>'<option value="'+i+'" '+(p&&p.kind===i?"selected":"")+'>'+n+'</option>').join("")+'</select>')+'<div class="field-row">'+field("Min direct hours","p-min",'<input id="p-min" name="min" type="number" min="0" max="24" step=".1" required value="'+(p?p.min:1)+'">')+field("Max direct hours","p-max",'<input id="p-max" name="max" type="number" min="0" max="24" step=".1" required value="'+(p?p.max:3)+'">')+'</div>'+field("Current window","p-window",'<select id="p-window" name="window"><option value="">Unassigned</option>'+state.windows.map(w=>'<option value="'+esc(w.id)+'" '+(p&&p.window===w.id?"selected":"")+'>'+esc(w.name)+'</option>').join("")+'</select>')+'<div class="dialog-actions">'+(p?'<button type="button" class="btn secondary danger" data-remove-plant="'+esc(p.id)+'">Remove</button>':"")+'<button type="button" class="btn secondary" data-action="close">Cancel</button><button class="btn primary">Save plant</button></div></form>');
 }
 function guide(){
- $("#main").innerHTML='<div class="page-heading"><div class="eyebrow"><span class="spark">✳</span> FIELD GUIDE</div><h1>How Second Shelf works</h1><p>A small system for making the most of your food.</p></div><div class="guide-grid"><section class="panel"><h2>1. Stock your shelf</h2><p>Add ingredients with a quantity, storage location and target date. The first visit includes sample items; edit or remove them to make the shelf yours.</p></section><section class="panel"><h2>2. Find your next meal</h2><p>Rescue meals use the catalog ingredients and quantities in your pantry. Recipes with available ingredients and approaching dates rise to the top.</p></section><section class="panel"><h2>3. Cook and update</h2><p>Mark a recipe cooked to subtract its ingredients, oldest target dates first. Add missing ingredients to your shopping list when you need them.</p></section><section class="panel"><h2>Food safety</h2><p>Target dates are planning reminders. Storage conditions and food safety guidance matter. Discard food that may be unsafe; never taste it to check. Past date items are excluded from recipe matches.</p></section></div><section class="panel"><h2>Your data</h2><p>Pantry and shopping data stay in this browser on this device. Export a backup before clearing browser data or switching devices.</p><div class="actions"><button class="btn primary" data-action="export">'+icon("download")+' Export backup</button><button class="btn secondary" data-action="import">'+icon("upload")+' Import backup</button><input id="backup-file" type="file" accept=".json,application/json" hidden><button class="btn secondary" data-action="reset-samples">Restore sample pantry</button><button class="btn secondary danger" data-action="clear-pantry">Clear pantry</button></div></section>';
- $("#backup-file").addEventListener("change",importBackup);
+ $("#main").innerHTML='<div class="page-heading"><div class="eyebrow"><span class="spark">✳</span> FIELD GUIDE</div><h1>How Sunpatch works</h1><p>A practical guide to planning a brighter indoor garden.</p></div><div class="guide-grid"><section class="panel"><h2>1. Map your windows</h2><p>Add each window and its outward compass direction. A phone compass can help. Estimate the angle of nearby obstructions and any overhead shade.</p></section><section class="panel"><h2>2. Set the scene</h2><p>Enter your latitude (north positive, south negative) and choose a date. The map uses local solar time: 12:00 is when the sun crosses the local meridian.</p></section><section class="panel"><h2>3. Place your plants</h2><p>Set a preferred range of direct light for each plant. The roster compares that range with your windows and suggests the closest match.</p></section><section class="panel"><h2>Understand the estimate</h2><p>The model approximates solar declination and geometric exposure at a vertical window. It ignores weather, glass transmission, room depth and complex shading. Direct sun hours do not measure indirect light or plant health. Observe the actual location before moving a sensitive plant.</p></section></div><section class="panel data-panel"><h2>Your studio data</h2><p>Plans are saved in this browser on this device. Export a backup to move your studio to another browser.</p><div class="actions"><button class="btn primary" data-action="export">'+icon("download")+' Export backup</button><button class="btn secondary" data-action="import">'+icon("upload")+' Import backup</button><input id="file" type="file" accept=".json,application/json" hidden><button class="btn secondary" data-action="samples">Restore sample studio</button></div></section>';
+ $("#file").addEventListener("change",importData);
 }
-function exportBackup(){
- const blob=new Blob([JSON.stringify({version:1,items,shopping:shoppingItems},null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="second-shelf-"+localDate(new Date())+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Backup downloaded.");
+function exportData(){
+ const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,studio:state},null,2)],{type:"application/json"}));
+ const a=document.createElement("a");a.href=url;a.download="sunpatch-"+today()+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Studio backup downloaded.");
 }
-async function importBackup(e){
- const file=e.target.files[0];if(!file)return;
- try{
-  if(file.size>2000000)throw Error("Too large");
-  const data=JSON.parse(await file.text());if(data.version!==1)throw Error("Unknown version");
-  const next=validateItems(data.items),shop={};
-  for(const [k,v] of Object.entries(data.shopping||{})){if(!Object.hasOwn(catalog,k)||!v||!Number.isFinite(v.qty)||v.qty<=0||v.qty>10000)throw Error("Invalid shopping list");shop[k]={qty:v.qty,done:!!v.done}}
-  if(!confirm("Replace your current pantry and shopping list with this backup?"))return;
-  items=next;shoppingItems=shop;save();saveShopping();render();toast("Backup restored.");
- }catch(err){toast("Invalid backup. Choose a Second Shelf JSON file.")}finally{e.target.value=""}
+async function importData(e){
+ const f=e.target.files[0];if(!f)return;
+ try{if(f.size>2000000)throw Error();const data=JSON.parse(await f.text());if(data.version!==1)throw Error();const next=validate(data.studio);
+ if(!confirm("Replace this studio with the backup?"))return;state=next;selected=state.windows[0]?.id||"";save();render();toast("Studio restored.");
+ }catch(err){toast("Invalid Sunpatch backup.");}finally{e.target.value=""}
+}
+const dialog=$("#dialog");
+function openDialog(title,body){dialog.innerHTML='<div class="dialog-head"><h2 id="dialog-title">'+title+'</h2><button class="icon-btn" data-action="close" aria-label="Close dialog">'+icon("close")+'</button></div>'+body;if(!dialog.open)dialog.showModal()}
+function render(){
+ const hash=location.hash.slice(1);route=["studio","plants","guide"].includes(hash)?hash:"studio";
+ document.querySelectorAll("[data-route]").forEach(a=>{a.classList.toggle("active",a.dataset.route===route);if(a.dataset.route===route)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ ({studio,plants,guide}[route])();
 }
 document.addEventListener("click",e=>{
- const b=e.target.closest("button");if(!b)return;
- const d=b.dataset;
- if(d.filter){filter=d.filter;pantry();return}
- if(d.mealFilter){mealFilter=d.mealFilter;meals();return}
- if(d.edit){itemDialog(d.edit);return}
- if(d.recipe!==undefined){recipeDialog(Number(d.recipe));return}
- if(d.cook!==undefined){cook(Number(d.cook));return}
- if(d.shopRecipe!==undefined){addMissing(Number(d.shopRecipe));return}
- if(d.remove){if(confirm("Remove this ingredient from your pantry?")){items=items.filter(i=>i.id!==d.remove);save();dialog.close();render();toast("Ingredient removed.")}return}
- if(d.shopRemove){delete shoppingItems[d.shopRemove];saveShopping();shopping();return}
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.select){selected=d.select;studio();return}
+ if(d.editWindow){windowDialog(d.editWindow);return}
+ if(d.editPlant){plantDialog(d.editPlant);return}
+ if(d.season){const y=state.date.slice(0,4);state.date=d.season==="today"?today():y+(d.season==="summer"?"-06-21":"-12-21");save();studio();return}
+ if(d.assign){const p=state.plants.find(x=>x.id===d.assign);if(p&&state.windows.some(w=>w.id===d.window)){p.window=d.window;save();plants();toast("Plant placement updated.")}return}
+ if(d.removeWindow){if(confirm("Remove this window and unassign its plants?")){state.windows=state.windows.filter(w=>w.id!==d.removeWindow);state.plants.forEach(p=>{if(p.window===d.removeWindow)p.window=""});selected=state.windows[0]?.id||"";save();dialog.close();render();toast("Window removed.")}return}
+ if(d.removePlant){if(confirm("Remove this plant?")){state.plants=state.plants.filter(p=>p.id!==d.removePlant);save();dialog.close();render();toast("Plant removed.")}return}
  switch(d.action){
-  case "add":itemDialog();break;
+  case "add-window":windowDialog();break;
+  case "add-plant":plantDialog();break;
   case "close":dialog.close();break;
-  case "meals":go("meals");break;
-  case "export":exportBackup();break;
-  case "import":$("#backup-file").click();break;
-  case "reset-samples":if(confirm("Replace your pantry with the sample ingredients?")){items=samples();save();render();toast("Sample pantry restored.")}break;
-  case "clear-pantry":if(confirm("Clear all pantry ingredients? Export a backup first if you need them.")){items=[];save();render();toast("Pantry cleared.")}break;
-  case "clear-checked":for(const [k,v] of Object.entries(shoppingItems))if(v.done)delete shoppingItems[k];saveShopping();shopping();break;
+  case "export":exportData();break;
+  case "import":$("#file").click();break;
+  case "samples":if(confirm("Replace all windows and plants with the sample studio?")){state=initial();selected=state.windows[0].id;save();render();toast("Sample studio restored.")}break;
  }
 });
-document.addEventListener("change",e=>{const k=e.target.dataset.shopCheck;if(k&&shoppingItems[k]){shoppingItems[k].done=e.target.checked;saveShopping();shopping()}});
 document.addEventListener("submit",e=>{
- if(e.target.id!=="item-form")return;
- e.preventDefault();
- const f=new FormData(e.target),key=String(f.get("key")),name=String(f.get("name")).trim(),unit=String(f.get("unit")).trim(),qty=Number(f.get("qty")),date=String(f.get("date")),place=String(f.get("place"));
- try{
-  const [entry]=validateItems([{key,name,unit,qty,date,place}]);
-  const id=e.target.dataset.id;
-  if(id){const idx=items.findIndex(i=>i.id===id);if(idx<0)throw Error("Missing");entry.id=id;items[idx]=entry}else items.push(entry);
-  save();dialog.close();filter="all";query="";if(route!=="pantry")go("pantry");else render();toast("Ingredient saved.");
- }catch(err){toast("Please enter a valid ingredient and date.")}
+ const form=e.target;if(!["window-form","plant-form"].includes(form.id))return;e.preventDefault();
+ const f=new FormData(form),id=form.dataset.id,name=String(f.get("name")).trim();if(!name){toast("Enter a name.");return}
+ if(form.id==="window-form"){
+  const horizon=Number(f.get("horizon")),overhang=Number(f.get("overhang")),dir=String(f.get("dir"));
+  if(horizon>=overhang){toast("Upper cutoff must exceed the horizon angle.");return}
+  const w={id:id||uid(),name,dir,horizon,overhang};
+  if(id){const idx=state.windows.findIndex(x=>x.id===id);if(idx<0)return;state.windows[idx]=w}else{if(state.windows.length>=100){toast("Window limit reached.");return}state.windows.push(w)}
+  selected=w.id;
+ }else{
+  const min=Number(f.get("min")),max=Number(f.get("max"));if(min>max){toast("Maximum must be at least the minimum.");return}
+  const p={id:id||uid(),name,min,max,window:String(f.get("window")),kind:Number(f.get("kind"))};
+  if(id){const idx=state.plants.findIndex(x=>x.id===id);if(idx<0)return;state.plants[idx]=p}else{if(state.plants.length>=500){toast("Plant limit reached.");return}state.plants.push(p)}
+ }
+ save();dialog.close();render();toast("Changes saved.");
 });
 window.addEventListener("hashchange",render);
-window.addEventListener("storage",e=>{if(e.key===storageKey||e.key==="second-shelf-shopping-v1")location.reload()});
+window.addEventListener("storage",e=>{if(e.key===key)location.reload()});
 save();render();

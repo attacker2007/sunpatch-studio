@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" role="img" aria-label="Sunlight falling through an arched window onto a collection of plants">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8db9aa"/><stop offset="1" stop-color="#e1e8ba"/></linearGradient>
+ <pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#638d77" opacity=".35"/></pattern>
+ <pattern id="pot" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 3h9M0 7h9" stroke="#9d533b" stroke-width="1" opacity=".6"/></pattern>
+ <clipPath id="window"><path d="M181 218V105a83 83 0 0 1 166 0v113Z"/></clipPath>
+</defs>
+<path d="M36 224C21 144 95 53 206 31 321 8 453 32 520 110c39 47 48 95 26 140H67Z" fill="#e7d99b"/>
+<path d="M36 224C21 144 95 53 206 31 321 8 453 32 520 110c39 47 48 95 26 140H67Z" fill="url(#dots)"/>
+<g fill="none" stroke="#345744" stroke-width="2.5" stroke-linecap="round"><path d="m83 79 4-12 4 12 12 4-12 4-4 12-4-12-12-4zM459 47l3-9 3 9 9 3-9 3-3 9-3-9-9-3z"/><path d="m112 62 6-7m-1 17 9-2m355-8 7 5"/></g>
+<ellipse cx="299" cy="262" rx="231" ry="19" fill="#c8b47d" opacity=".55"/>
+<path d="M169 223V105a95 95 0 0 1 190 0v118Z" fill="#f8efca" stroke="#304e3c" stroke-width="3.5"/>
+<g clip-path="url(#window)">
+ <path d="M181 218V105a83 83 0 0 1 166 0v113Z" fill="url(#sky)"/>
+ <circle cx="307" cy="92" r="24" fill="#f6d46c" stroke="#537259" stroke-width="2"/>
+ <g stroke="#587c65" stroke-width="2" stroke-linecap="round"><path d="M307 58v-6m0 80v-6m34-34h7m-82 0h7m58-24 5-5m-56 56 5-5m45 0 6 6m-56-57 5 5"/></g>
+ <path d="M174 180q42-54 86-13 49-55 95-13v70H174Z" fill="#8cab76" stroke="#547357" stroke-width="2"/>
+ <path d="M170 193q42-36 86-12 53-38 101-4v49H170Z" fill="#749668"/>
+ <path d="M195 119h39m-30-7h18m47 27h27" stroke="#e2e8bc" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g stroke="#304e3c" stroke-width="5" fill="none"><path d="M264 25v193m-83-102h166"/></g>
+<path d="M157 218h216v12H157z" fill="#d5a465" stroke="#304e3c" stroke-width="3" stroke-linejoin="round"/>
+<!-- sunlight ribbons -->
+<path d="m312 122 30-6 151 117-58 7Z" fill="#f6d46c" opacity=".35"/>
+<!-- left plant -->
+<g stroke="#30533b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M133 211q-19-51-52-63 3 36 48 65Z" fill="#619054"/>
+ <path d="M132 209q-42-54-28-91 32 11 31 88Z" fill="#87a956"/>
+ <path d="M134 210q-6-75 21-98 25 27-17 96Z" fill="#4f8350"/>
+ <path d="M137 211q19-57 51-62-5 40-47 64Z" fill="#76a253"/>
+ <path d="m130 211-37-49m39 48-26-80m28 80 20-87m-15 87 39-50" fill="none" stroke-width="2"/>
+ <path d="m105 209 9 44q18 9 39 0l9-44Z" fill="#c97952"/>
+ <path d="m111 221 6 29q17 8 33 0l6-29Z" fill="url(#pot)" stroke="none"/>
+ <path d="M102 204q29-5 63 0v11q-32 7-63 0Z" fill="#e49769"/>
+</g>
+<!-- right plant -->
+<g stroke="#30533b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M431 218q-9-49-45-61-4 37 40 62Z" fill="#739d57"/>
+ <path d="M433 216q-32-55-21-87 34 15 23 86Z" fill="#4f8253"/>
+ <path d="M435 217q-1-77 32-102 23 38-27 101Z" fill="#8aaa59"/>
+ <path d="M438 218q20-56 59-58-11 38-54 60Z" fill="#609052"/>
+ <path d="m430 217-37-51m40 50-19-75m23 75 28-90m-24 90 47-48" fill="none" stroke-width="2"/>
+ <path d="m407 218 10 37q19 9 39 0l10-37Z" fill="#e2bc75"/>
+ <path d="M404 212q30-5 65 0v11q-32 6-65 0Z" fill="#f0d193"/>
+ <path d="m424 231 4 19m10-18 1 20m9-21-3 20" fill="none" stroke="#a77c42" stroke-width="2"/>
+</g>
+<!-- small cactus -->
+<g stroke="#30533b" stroke-width="2.7" stroke-linejoin="round">
+ <path d="M365 229v-38q-12 1-13-11v-10q0-7 6-7t6 7v10l3 2v-23q0-12 9-12t9 12v31q8-3 8-11v-8q0-6 6-6t6 6v11q-1 16-20 20v27Z" fill="#83a65c"/>
+ <path d="M376 156v69m-7-49v48m13-58v59" fill="none" stroke-width="1.4"/>
+ <path d="m354 224 6 28q16 7 33 0l7-28Z" fill="#d4895c"/>
+ <path d="M351 220q26-4 52 0v9q-26 5-52 0Z" fill="#e7a579"/>
+</g>
+<path d="M66 264h470" stroke="#345744" stroke-width="3" stroke-linecap="round"/>
+</svg>
